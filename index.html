@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Minha viagem</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b3fa8">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1530);--ink:light-dark(#14204a,#eef2ff);--mut:light-dark(#525d80,#aeb9dc);--line:light-dark(#d5dcef,#2c3966);--pane:light-dark(#eef2fc,#172248);--blue:#1b3fa8;--link:light-dark(#1b3fa8,#9db8ff);--sun:#ffc93c;--red:light-dark(#c9321f,#ff8f7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:800}h2{font-size:22px;line-height:1.2;font-weight:800}h3{font-size:17px;font-weight:600}
+a{color:var(--link)}.mut{color:var(--mut)}small,.sm{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}button.txt{border:0;background:none;color:var(--link);padding:8px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--mut);border-radius:10px;padding:9px 11px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.w{max-width:820px;margin:auto;padding:22px 16px}main{padding-bottom:96px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.grow{flex:1}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:3px}.scroll>*{flex:none}
+.on{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important}
+.li{padding:14px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
+.tag{background:var(--pane);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.late{color:var(--red);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:900}
+nav button{border:0;border-radius:0;min-height:62px;padding:6px 2px;font-size:13px;color:var(--mut);display:grid;justify-items:center;gap:2px;background:none}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:var(--link);box-shadow:inset 0 3px var(--link)}
+.hero{background:#1b3fa8;color:#fff}.hero .w{padding-bottom:0}.hero svg{display:block;width:100%;max-width:820px;margin:auto}
+.count{font-size:18px;margin-top:8px}.next{background:var(--sun);color:#14204a}.next .w{padding-block:16px}.next button{background:#14204a;color:#fff;border:0}
+.city{display:grid;grid-template-columns:22px 1fr auto;gap:12px;position:relative;padding-bottom:22px;cursor:pointer}
+.city i{width:20px;height:20px;border-radius:50%;border:5px solid var(--link);background:var(--bg);margin-top:3px;z-index:1}
+.city.flex i{border-color:var(--sun)}.city:not(:last-child)::before{content:"";position:absolute;left:8px;top:12px;bottom:-6px;width:4px;background:var(--link)}
+.day{text-align:center;line-height:1.2;padding:8px 12px}.day b{display:block;font-size:20px}
+.stop{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:10px 0}.stop time{font-weight:800}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sun);color:#14204a;font-weight:800;font-size:14px}
+.walk{margin-left:66px;color:var(--mut);font-size:14px;border-left:3px dotted var(--mut);padding-left:12px}
+.map{height:280px;border-radius:12px;background:var(--pane);z-index:0;margin:12px 0}.leaflet-container{font:inherit}
+.pin{display:grid;place-items:center;background:#1b3fa8;color:#fff;border:2px solid #fff;border-radius:50%;font-weight:800;font-size:13px}
+.chk{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.chk input{width:24px;height:24px;min-height:0;accent-color:#1b3fa8;margin:2px}.done>div>label,.done>div>h3{text-decoration:line-through;color:var(--mut)}
+.bar{height:10px;border-radius:9px;background:var(--pane);overflow:hidden;margin:10px 0}.bar b{display:block;height:100%;background:var(--sun)}
+.empty{background:var(--pane);border-radius:12px;padding:22px;margin:14px 0}
+.big{font-size:30px;font-weight:800;line-height:1.1}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90dvh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog form,dialog .in{padding:20px;display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#view{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}#view canvas,#view img{width:100%;height:auto;display:block;margin-bottom:8px;background:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:78px;max-width:560px;margin:auto;background:#14204a;color:#fff;border:1px solid #6d7fb8;border-radius:12px;padding:10px 16px;display:none;z-index:950;align-items:center;justify-content:space-between;gap:10px}#toast button{background:none;color:var(--sun);border:0}
+</style>
+<main id="m"></main>
+<nav id="nav" aria-label="Seções"></nav>
+<dialog id="dlg"></dialog><dialog id="view"></dialog><div id="toast" role="status"></div>
+<script src="leaflet.js"></script><script src="pdf.min.js"></script>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7), embed=self!==top;
+const url=u=>/^https:\/\//.test(u||'')?u:'';
+/* ---------- datas ---------- */
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ymd(d)}, today=()=>ymd(new Date());
+const dm=s=>s?s.slice(8)+'/'+s.slice(5,7):'', wd=s=>D(s).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+const gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
+/* ---------- dados iniciais: vazio ---------- */
+const seed=()=>({v:1,cities:[],items:[],places:[],checks:[],exp:[],contacts:[],reqs:[],cfg:[{id:'cfg',title:'',limit:'',u:0,i:0}]});
+/* ---------- armazenamento ---------- */
+let S=seed(),db=null,mem=new Map(),docs=[];
+const rq=r=>new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+const open=async()=>{try{const r=indexedDB.open('viagem',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('docs',{keyPath:'id'})};db=await rq(r);const s=await rq(st('kv').get('s'));if(s)S=s;docs=await rq(st('docs').getAll());navigator.storage?.persist?.()}catch(e){db=null}};
+const st=(n,w)=>db.transaction(n,w?'readwrite':'readonly').objectStore(n);
+const save=async()=>{if(!db)return;try{await rq(st('kv',1).put(S,'s'))}catch(e){toast('Não foi possível salvar. Verifique o espaço livre do celular.')}};
+const putDoc=async d=>{if(db)await rq(st('docs',1).put(d));docs=docs.filter(x=>x.id!==d.id).concat(d)};
+const live=k=>S[k].filter(r=>!r.del).sort((a,b)=>(a.i??1e15)-(b.i??1e15));
+const get=(k,id)=>S[k].find(r=>r.id===id);
+const put=(k,r)=>{r.u=Date.now();const o=get(k,r.id);if(o)Object.assign(o,r);else S[k].push({i:Date.now(),...r});save()};
+const del=(k,id)=>{const r=get(k,id);r.del=true;r.u=Date.now();save();draw();toast('Excluído.','Desfazer',()=>{r.del=false;r.u=Date.now();save();draw()})};
+let tt;const toast=(t,b,f)=>{const e=$('#toast');e.textContent=t;if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{e.style.display='none';f()};e.append(x)}e.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',b?8000:4000)};
+/* ---------- regras da viagem ---------- */
+const city=id=>get('cities',id);
+const fixed=()=>live('cities').filter(c=>c.from).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:(a.flex?1:0)-(b.flex?1:0));
+const days=()=>{const f=fixed();if(!f.length)return[];let a=f[0].from,z=f.map(c=>c.to||c.from).sort().pop();const o=[];for(let n=0;a<=z&&n<120;n++,a=add(a,1))o.push(a);return[...new Set([...o,...live('items').map(i=>i.date).filter(Boolean)])].sort()};
+const at=d=>fixed().filter(c=>c.from<=d&&d<=(c.to||c.from));
+const flexDays=c=>{const b=city(c.flex);if(!b||!b.from)return[];const o=[];for(let d=add(b.from,1);d<b.to;d=add(d,1))o.push(d);return o};
+const items=d=>live('items').filter(i=>i.date===d).sort((a,b)=>(a.time||'99')<(b.time||'99')?-1:(a.time||'99')>(b.time||'99')?1:(a.ord||0)-(b.ord||0));
+const has=p=>p.lat!==''&&p.lat!=null&&isFinite(p.lat)&&p.lng!==''&&p.lng!=null&&isFinite(p.lng);
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((+a.lat+ +b.lat)/2*r),y=(b.lat-a.lat)*r;return 6371*Math.hypot(x,y)};
+const q=p=>has(p)?p.lat+','+p.lng:[p.addr||p.title||p.name,city(p.city)?.name].filter(Boolean).join(', ');
+const gm=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q(p));
+const dir=l=>{const m=l.slice(1,-1).map(q).join('|');return'https://www.google.com/maps/dir/?api=1&travelmode=transit'.replace('transit',l.length>2?'walking':'transit')+'&origin='+encodeURIComponent(q(l[0]))+'&destination='+encodeURIComponent(q(l[l.length-1]))+(m?'&waypoints='+encodeURIComponent(m):'')};
+const money=(v,c)=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:c});
+const num=v=>{v=String(v??'').trim();if(v.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'').replace(',','.');return v===''?NaN:Number(v)};
+const CUR=['BRL','EUR','USD','GBP','ARS','CLP','UYU','CAD','CHF','JPY','AUD'],cn=c=>{try{const n=new Intl.DisplayNames('pt-BR',{type:'currency'}).of(c);return n[0].toUpperCase()+n.slice(1)}catch(e){return c}},co=()=>CUR.map(c=>[c,cn(c)]);
+const used=()=>[...new Set([...live('cities').map(c=>c.cur),...live('exp').map(e=>e.cur)])].filter(c=>c&&c!=='BRL');
+const zones=()=>{try{return Intl.supportedValuesOf('timeZone')}catch(e){return[]}},here=Intl.DateTimeFormat().resolvedOptions().timeZone;
+/* ---------- telas ---------- */
+let tab='viagem',day='',pc='',sec='exigencias',map;
+const TABS=[['viagem','Viagem','<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],['roteiro','Roteiro','<path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/>'],['lugares','Lugares','<path d="M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/>'],['documentos','Documentos','<path d="M6 2h9l4 4v16H6zM14 2v5h5M9 13h7M9 17h7"/>'],['preparo','Preparo','<path d="M4 6l2 2 3-4M4 14l2 2 3-4M13 6h7M13 14h7M4 21h16"/>']];
+const art=`<svg viewBox="0 0 600 170" aria-hidden="true"><circle cx="470" cy="58" r="32" fill="#ffc93c"/><path d="M0 140l90-70 60 44 90-84 110 96 70-40 100 60 80-30v60H0z" fill="#2f59cf"/><path d="M240 30l34 30-20 6-14-8-16 12-12-14z" fill="#fff"/><path d="M0 142h600v28H0z" fill="#12307f"/><path d="M0 156h600" stroke="#ffc93c" stroke-width="4"/><path d="M60 142v-40a10 10 0 0 1 10-10h230q34 4 46 50z" fill="#fff"/><path d="M60 126h280l6 16H60z" fill="#cfdbff"/><path d="M80 102h28v16H80zM120 102h28v16h-28zM160 102h28v16h-28zM200 102h28v16h-28zM240 102h28v16h-28zM284 102h18q12 4 18 16h-36z" fill="#1b3fa8"/></svg>`;
+const pend=()=>[...live('reqs').map(r=>({t:r.t,due:r.due,done:r.done,s:'exigencias'})),...live('checks').map(c=>({t:c.t,due:c.due,done:c.done,s:'checklist'}))].filter(x=>!x.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
+const due=d=>d?`<span class="sm ${d<today()?'late':'mut'}">${d<today()?'Atrasado: ':'Até '}${dm(d)}</span>`:'';
+const V={
+viagem(){const f=fixed(),a=f[0]?.from,z=f.map(c=>c.to||c.from).sort().pop(),t=today(),n=a?gap(t,a):null,p=pend()[0],all=live('cities');
+ const order=[];all.filter(c=>!c.flex).sort((x,y)=>(x.from||'9')<(y.from||'9')?-1:1).forEach(c=>{order.push(c);all.filter(x=>x.flex===c.id).forEach(x=>order.push(x))});all.forEach(c=>order.includes(c)||order.push(c));
+ return`<div class="hero"><div class="w"><h1>${esc(get('cfg','cfg').title||'Minha viagem')}</h1><p class="count">${a?`${dm(a)} a ${dm(z)}. `:''}${n==null?'':n>1?`Faltam ${n} dias.`:n===1?'É amanhã.':t<=z?`Hoje é o dia ${1-n}.`:'Viagem concluída.'}</p></div>${art}</div>
+ ${p?`<div class="next"><div class="w row"><div class="grow"><small>Próxima pendência${p.due?`, ${p.due<t?'venceu em':'até'} ${dm(p.due)}`:''}</small><h3>${esc(p.t)}</h3></div><button data-a="go" data-v="${p.s}">Abrir</button></div></div>`:''}
+ ${all.length?'':`<div class="w" style="padding-bottom:0"><div class="empty" style="margin:0"><h2>Comece carregando o roteiro</h2><p class="mut" style="margin:6px 0 14px">Escolha o arquivo da viagem que você recebeu. Ou adicione as cidades uma a uma.</p><button class="pri" data-a="recv">Carregar arquivo</button></div></div>`}<div class="w"><div class="row sp" style="margin-bottom:16px"><h2>Cidades</h2><button data-a="ecity">Adicionar cidade</button></div>
+ ${order.map(c=>`<div class="city ${c.flex?'flex':''}" data-a="ecity" data-v="${esc(c.id)}" tabindex="0" role="button"><i></i><div><h3>${esc(c.name)}</h3><span class="sm mut">${c.flex?(c.from?`Bate-volta em ${wd(c.from)}, ${dm(c.from)}`:`Dia a definir${city(c.flex)?`, durante ${esc(city(c.flex).name)}`:''}`):`${dm(c.from)} a ${dm(c.to)}, ${c.from&&c.to?gap(c.from,c.to):0} noites. ${c.hotel?esc(c.hotel):'Hospedagem a definir'}`}</span>
+ ${c.flex&&!c.from?`<div class="row" style="margin-top:8px">${flexDays(c).map(d=>`<button data-a="flex" data-v="${esc(c.id)}" data-d="${d}">${wd(d)} ${dm(d)}</button>`).join('')}</div>`:''}</div><span class="sm mut">${time(c.tz)}</span></div>`).join('')}
+ <h2 style="margin:10px 0 6px">Outro celular</h2><p class="mut">Envie o arquivo da viagem pelo WhatsApp e abra no outro celular. As alterações dos dois são somadas; se o mesmo item mudou nos dois, vale a mais recente.</p>
+ <div class="row" style="margin-top:12px"><button class="pri" data-a="send">Enviar viagem</button><button data-a="recv">Receber arquivo</button><button data-a="full">Backup com documentos</button><button data-a="ename">Renomear viagem</button></div><p class="sm mut" style="margin-top:10px">O backup inclui seus documentos. Guarde só em lugar seu.</p>
+ ${db?'':'<p class="late" style="margin-top:12px">Este navegador não está guardando os dados. Eles somem ao fechar.</p>'}${embed?'<p class="sm mut" style="margin-top:12px">Versão de demonstração: o mapa de fundo e o uso offline funcionam no app instalado no celular.</p>':''}</div>`},
+roteiro(){const l=days();if(!l.includes(day))day=l.includes(today())?today():l[0]||'';const it=day?items(day):[],pts=it.filter(has);let n=0;
+ return`<div class="w"><div class="row sp"><h1>Roteiro</h1><button class="pri" data-a="eitem">Adicionar</button></div>
+ <div class="scroll" id="days" style="margin:16px 0">${l.map(d=>`<button class="day ${d===day?'on':''}" data-a="day" data-v="${d}">${wd(d)}<b>${d.slice(8)}</b></button>`).join('')}</div>
+ <h2>${day?at(day).map(c=>esc(c.name)).join(' e ')||dm(day):'Defina as datas das cidades'}</h2>${at(day).filter(c=>c.hotel&&day<c.to).map(c=>`<p class="mut">Hospedagem: ${esc(c.hotel)}</p>`).join('')}
+ ${pts.length?'<div class="map" id="map"></div>':''}${pts.length>1?`<p><a href="${esc(dir(pts))}" target="_blank" rel="noopener">Abrir a rota do dia no Google Maps</a></p>`:''}
+ ${it.map((i,x)=>{const k=has(i)?++n:0,nx=it[x+1],m=nx&&has(i)&&has(nx)?km(i,nx)*1.3:0,un=it.filter(y=>!y.time);return`<div class="stop"><time>${esc(i.time)||'<span class="mut sm">sem hora</span>'}</time><div><div class="row">${k?`<span class="num">${k}</span>`:''}<h3 class="grow">${esc(i.title)}</h3><span class="tag">${esc(i.kind)}</span></div>${i.code?`<p class="sm">Localizador: <b>${esc(i.code)}</b></p>`:''}${i.note?`<p class="sm mut">${esc(i.note)}</p>`:''}<div class="row"><button class="txt" data-a="eitem" data-v="${esc(i.id)}">Editar</button>${i.kind==='Trajeto'&&!has(i)&&!i.addr?'':`<a href="${esc(gm(i))}" target="_blank" rel="noopener">Ver no Google Maps</a>`}${!i.time&&un.length>1&&un[0]!==i?`<button class="txt" data-a="up" data-v="${esc(i.id)}">Subir</button>`:''}</div></div></div>${m?`<p class="walk">${m<4?`Cerca de ${Math.max(1,Math.round(m/4.5*60))} min a pé (${m.toFixed(1).replace('.',',')} km, estimativa)`:`Cerca de ${m.toFixed(0)} km: melhor ir de transporte`}</p>`:''}`}).join('')||`<div class="empty"><h3>Dia livre por enquanto</h3><p class="mut">Adicione uma parada ou escolha algo em Lugares.</p><button data-a="tab" data-v="lugares" style="margin-top:10px">Ver lugares</button></div>`}</div>`},
+lugares(){const l=live('places').filter(p=>!pc||p.city===pc);
+ return`<div class="w"><div class="row sp"><h1>Lugares</h1><button class="pri" data-a="eplace">Adicionar</button></div>
+ <div class="scroll" style="margin:16px 0 4px"><button class="${pc?'':'on'}" data-a="pc" data-v="">Todas</button>${live('cities').map(c=>`<button class="${pc===c.id?'on':''}" data-a="pc" data-v="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+ ${l.some(has)?'<div class="map" id="map"></div>':''}
+ ${l.map((p,x)=>{const on=live('items').find(i=>i.place===p.id);return`<div class="li"><div class="row"><span class="num">${x+1}</span><h3 class="grow">${esc(p.name)}</h3><span class="tag">${esc(p.cat)}</span></div><p class="sm mut">${esc(city(p.city)?.name||'')}${p.st==='Visitado'?', visitado':''}${on?`, no roteiro em ${dm(on.date)}`:''}${p.note?'. '+esc(p.note):''}</p><div class="row"><button class="txt" data-a="today" data-v="${esc(p.id)}">Pôr no roteiro</button><button class="txt" data-a="eplace" data-v="${esc(p.id)}">Editar</button><a href="${esc(gm(p))}" target="_blank" rel="noopener">Google Maps</a>${url(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Site</a>`:''}</div></div>`}).join('')||'<div class="empty">Nenhum lugar aqui ainda.</div>'}</div>`},
+documentos(){const g={};docs.filter(d=>!d.del).forEach(d=>(g[d.cat]??=[]).push(d));
+ return`<div class="w"><div class="row sp"><h1>Documentos</h1><button class="pri" data-a="edoc">Adicionar</button></div><p class="mut" style="margin-top:8px">PDFs e fotos ficam só neste celular e abrem sem internet.</p>
+ ${Object.keys(g).sort().map(k=>`<h2 style="margin-top:24px">${esc(k)}</h2>${g[k].map(d=>`<div class="li row"><div class="grow"><h3>${esc(d.name)}</h3><span class="sm mut">${esc(city(d.city)?.name||'Toda a viagem')}, ${(d.blob.size/1048576).toFixed(1).replace('.',',')} MB</span></div><button data-a="vdoc" data-v="${esc(d.id)}">Abrir</button><button class="txt" data-a="edoc" data-v="${esc(d.id)}">Editar</button></div>`).join('')}`).join('')||'<div class="empty"><h3>Nada salvo ainda</h3><p class="mut">Comece pelos documentos pessoais, depois passagens, reservas, seguro e ingressos.</p></div>'}</div>`},
+preparo(){const T=[['exigencias','Exigências'],['checklist','Checklist'],['gastos','Gastos'],['uteis','Info úteis']];
+ return`<div class="w"><h1>Preparo</h1><div class="scroll" style="margin:16px 0">${T.map(t=>`<button class="${sec===t[0]?'on':''}" data-a="sec" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>${Q[sec]()}</div>`}};
+const prog=(a,b)=>`<div class="row sp"><b>${a} de ${b} prontos</b></div><div class="bar"><b style="width:${b?a/b*100:0}%"></b></div>`;
+const Q={
+exigencias(){const l=live('reqs');return prog(l.filter(r=>r.done).length,l.length)+`<p class="sm mut" style="margin-bottom:12px">${esc(get('cfg','cfg').rnote||'')}</p><button data-a="ereq">Adicionar exigência</button><div style="height:14px"></div>`+l.map(r=>`<div class="chk ${r.done?'done':''}"><input type="checkbox" id="r-${esc(r.id)}" aria-label="${esc(r.t)}" data-a="req" data-v="${esc(r.id)}" ${r.done?'checked':''}><div><h3>${esc(r.t)}</h3><p class="sm">${esc(r.d)}</p>${r.done?'':due(r.due)} ${url(r.url)?`<a class="sm" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.src||'Site oficial')}</a>`:''}${r.note?`<p class="sm">Nota: ${esc(r.note)}</p>`:''}</div><button class="txt" data-a="ereq" data-v="${esc(r.id)}">Editar</button></div>`).join('')},
+checklist(){const l=live('checks'),g={};l.forEach(c=>(g[c.g]??=[]).push(c));return prog(l.filter(c=>c.done).length,l.length)+'<button data-a="echk">Adicionar item</button>'+Object.keys(g).map(k=>`<h2 style="margin:24px 0 8px">${esc(k)}</h2>${g[k].map(c=>`<div class="chk ${c.done?'done':''}"><input type="checkbox" id="c-${esc(c.id)}" data-a="chk" data-v="${esc(c.id)}" ${c.done?'checked':''}><div><label for="c-${esc(c.id)}">${esc(c.t)}</label><br>${c.done?'':due(c.due)}</div><button class="txt" data-a="echk" data-v="${esc(c.id)}">Editar</button></div>`).join('')}`).join('')},
+gastos(){const l=live('exp'),c=get('cfg','cfg'),R={BRL:1};used().forEach(k=>R[k]=num(c[k]));const by={};let t=0,miss=new Set();l.forEach(e=>{const v=e.val*R[e.cur];if(isNaN(v))miss.add(e.cur);else{t+=v;by[e.cat]=(by[e.cat]||0)+v}});const L=num(c.limit),mx=Math.max(1,...Object.values(by));
+ return`<p class="mut">Total em reais</p><p class="big">${money(t,'BRL')}</p>${L>0?`<div class="bar"><b style="width:${Math.min(100,t/L*100)}%"></b></div><p class="sm ${t>L?'late':'mut'}">${t>L?`${money(t-L,'BRL')} acima do limite`:`Restam ${money(L-t,'BRL')} de ${money(L,'BRL')}`}</p>`:''}${miss.size?`<p class="late">Fora do total: gastos em ${[...miss].join(' e ')}. Informe a cotação.</p>`:''}
+ <div class="row" style="margin:14px 0"><button class="pri" data-a="eexp">Adicionar gasto</button><button data-a="ecfg">Cotações e limite</button></div>
+ ${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row sp sm"><span>${esc(k)}</span><b>${money(v,'BRL')}</b></div><div class="bar" style="margin:4px 0 12px"><b style="width:${v/mx*100}%"></b></div>`).join('')}
+ ${l.slice().reverse().map(e=>`<div class="li row"><div class="grow"><h3>${esc(e.t)}</h3><span class="sm mut">${dm(e.date)}, ${esc(e.cat)}, pago por ${esc(e.who||'ambos')}</span></div><b>${money(e.val,e.cur)}</b><button class="txt" data-a="eexp" data-v="${esc(e.id)}">Editar</button></div>`).join('')||'<div class="empty">Registre passagens e hotéis já pagos para acompanhar o total.</div>'}`},
+uteis(){return`<div class="row sp"><h2>Contatos</h2><button data-a="ecnt">Adicionar</button></div>${live('contacts').map(c=>`<div class="li row"><div class="grow"><h3>${esc(c.name)}</h3><span class="sm mut">${esc(c.note)}</span></div>${c.phone?`<a class="big" style="font-size:20px" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${esc(c.phone)}</a>`:'<span class="mut">a preencher</span>'}<button class="txt" data-a="ecnt" data-v="${esc(c.id)}">Editar</button></div>`).join('')}<h2 style="margin:28px 0 6px">Por cidade</h2>${live('cities').map(c=>`<div class="li"><div class="row sp"><h3>${esc(c.name)}</h3><span class="sm mut">${esc(cn(c.cur))}, agora ${time(c.tz)}</span></div><p class="sm">${esc(c.info)}</p></div>`).join('')}`}};
+const time=tz=>{try{return new Date().toLocaleTimeString('pt-BR',{timeZone:tz,hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+const draw=keep=>{const y=scrollY;if(map){map.remove();map=null}$('#m').innerHTML=V[tab]();$('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-v="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join('');
+ if(tab==='roteiro'){const o=$('#days .on');if(o)$('#days').scrollLeft=o.offsetLeft-120}
+ if($('#map'))pins(tab==='roteiro'?items(day).filter(has).map((p,i)=>[p,i+1,p.title]):live('places').filter(p=>!pc||p.city===pc).map((p,i)=>[p,i+1,p.name]).filter(x=>has(x[0])));
+ scrollTo(0,keep===0?0:y)};
+const pins=l=>{if(!self.L){$('#map').remove();return}map=L.map('map',{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(map);
+ const g=l.map(([p,n,t])=>{const e=document.createElement('b');e.textContent=t;return L.marker([+p.lat,+p.lng],{icon:L.divIcon({className:'pin',html:String(n),iconSize:[28,28]}),title:t}).bindPopup(e).addTo(map)});
+ if(tab==='roteiro'&&l.length>1)L.polyline(l.map(([p])=>[+p.lat,+p.lng]),{color:'#c9321f',weight:3,dashArray:'6 6'}).addTo(map);map.fitBounds(L.featureGroup(g).getBounds(),{padding:[34,34],maxZoom:15,animate:false})};
+/* ---------- formulários ---------- */
+const form=(title,F,v,ok,rm)=>{const d=$('#dlg');d.innerHTML=`<form novalidate><h2>${esc(title)}</h2>${F.map(f=>{const id='f-'+f.k,x=esc(v[f.k]);return`<label for="${id}">${f.l}${f.t==='select'?`<select id="${id}">${f.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}" ${String(v[f.k]??'')===String(a)?'selected':''}>${esc(b)}</option>`}).join('')}</select>`:f.t==='textarea'?`<textarea id="${id}" rows="3">${x}</textarea>`:`<input id="${id}" type="${f.t||'text'}" ${f.t==='file'?'accept="application/pdf,image/*"':`value="${x}"`} ${f.m?`inputmode="${f.m}"`:''}>`}${f.h?`<span class="sm mut" style="font-weight:400">${f.h}</span>`:''}</label>`}).join('')}<p class="late" id="ferr" role="alert"></p><div class="row"><button class="pri" type="submit">Salvar</button><button type="button" id="fx">Cancelar</button>${rm?'<button type="button" class="txt late" id="frm" style="margin-left:auto">Excluir</button>':''}</div></form>`;
+ $('#fx').onclick=()=>d.close();if(rm)$('#frm').onclick=()=>{d.close();rm()};
+ $('form',d).onsubmit=async e=>{e.preventDefault();const r={};F.forEach(f=>{const el=$('#f-'+f.k);r[f.k]=f.t==='file'?el.files[0]:el.value.trim()});const er=await ok(r);if(er)$('#ferr').textContent=er;else{d.close();draw()}};d.showModal()};
+const cs=(e)=>[...(e?[['',e]]:[]),...live('cities').map(c=>[c.id,c.name])];
+const coord=s=>{if(!s)return{lat:'',lng:''};const m=s.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);return m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180?{lat:+m[1],lng:+m[2]}:null};
+const locate=async(name,c)=>{try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(name+', '+(city(c)?.name||'')));const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon}:null}catch(e){return null}};
+const pos=async(r,name)=>{let c=coord(r.xy);if(c===null)return null;if(!r.xy){const f=await locate(r.addr||name,r.city);if(f)c=f;else toast('Salvo sem posição no mapa.')}return c};
+const xy={k:'xy',l:'Coordenadas (opcional)',h:'Deixe vazio para buscar pelo nome quando houver internet. Ou cole do Google Maps, como 40.6892, -74.0445.'};
+const BAD='Coordenadas inválidas. Use o formato 40.6892, -74.0445.';
+const E={
+tab:v=>{$('#toast').style.display='none';tab=v;draw(0)},day:v=>{day=v;draw()},pc:v=>{pc=v;draw()},sec:v=>{sec=v;draw(0)},go:v=>{tab='preparo';sec=v;draw(0)},
+flex:(v,e)=>{put('cities',{id:v,from:e.d,to:e.d});draw();toast(city(v).name+' em '+dm(e.d)+'.')},
+ecity(v){const c=v?city(v):{tz:here,cur:'BRL',flex:''};form(v?c.name:'Nova cidade',[{k:'name',l:'Cidade'},{k:'from',l:c.flex?'Dia do bate-volta':'Chegada',t:'date'},...(c.flex?[]:[{k:'to',l:'Saída',t:'date'}]),{k:'flex',l:'É bate-volta a partir de',t:'select',o:[['','Não é bate-volta'],...live('cities').filter(x=>!x.flex&&x.id!==v).map(x=>[x.id,x.name])]},...(c.flex?[]:[{k:'hotel',l:'Hospedagem'},{k:'addr',l:'Endereço da hospedagem'},{k:'code',l:'Código da reserva'}]),{k:'tz',l:'Fuso',t:'select',o:[...new Set([c.tz,...zones()])].filter(Boolean)},{k:'cur',l:'Moeda',t:'select',o:co()},{k:'info',l:'Anotações',t:'textarea'}],c,r=>{if(!r.name)return'Informe o nome da cidade.';if(r.flex)r.to=r.from;else if(!r.to)r.to=r.from;if(r.from&&r.to<r.from)return'A saída precisa ser depois da chegada.';if(!r.from&&!r.flex)return'Informe a data de chegada.';put('cities',{hotel:'',addr:'',code:'',...(v?{}:{i:Date.now()}),id:v||uid(),...(v?c:{}),...r})},v&&(()=>del('cities',v)))},
+eitem(v){const i=v?get('items',v):{date:day,kind:'Passeio',city:at(day).slice(-1)[0]?.id||''};form(v?'Editar parada':'Nova parada',[{k:'title',l:'O que é'},{k:'kind',l:'Tipo',t:'select',o:['Passeio','Trajeto','Refeição','Hospedagem','Ingresso','Compras','Outro']},{k:'date',l:'Dia',t:'date'},{k:'time',l:'Horário',t:'time'},{k:'city',l:'Cidade',t:'select',o:cs('Nenhuma')},{k:'addr',l:'Endereço ou local de partida'},{k:'code',l:'Localizador ou reserva'},{k:'note',l:'Anotações',t:'textarea'},{...xy,h:i.kind==='Trajeto'?'Opcional. Cole do Google Maps, como 40.6892, -74.0445.':xy.h}],{...i,xy:has(i)?i.lat+', '+i.lng:''},async r=>{if(!r.title||!r.date)return'Informe o nome e o dia.';const c=r.kind==='Trajeto'?coord(r.xy):await pos(r,r.title);if(!c)return BAD;delete r.xy;put('items',{id:v||uid(),ord:v?i.ord:Date.now(),...r,...c});day=r.date},v&&(()=>del('items',v)))},
+up(v){const i=get('items',v),l=items(i.date).filter(x=>!x.time),n=l.findIndex(x=>x.id===v);[l[n-1],l[n]]=[l[n],l[n-1]];l.forEach((x,k)=>put('items',{id:x.id,ord:k}));draw()},
+eplace(v){if(!live('cities').length)return toast('Adicione antes uma cidade.');const p=v?get('places',v):{city:pc||live('cities')[0]?.id||'',cat:'Passeio',st:'Quero ir'};form(v?'Editar lugar':'Novo lugar',[{k:'name',l:'Nome'},{k:'city',l:'Cidade',t:'select',o:cs()},{k:'cat',l:'Tipo',t:'select',o:['Passeio','História','Museu','Vista','Comida','Compras','Outro']},{k:'st',l:'Situação',t:'select',o:['Quero ir','Visitado']},{k:'addr',l:'Endereço'},{k:'url',l:'Site (https://)'},{k:'note',l:'Anotações',t:'textarea'},xy],{...p,xy:has(p)?p.lat+', '+p.lng:''},async r=>{if(!r.name)return'Informe o nome do lugar.';if(r.url&&!url(r.url))return'O site precisa começar com https://';const c=await pos(r,r.name);if(!c)return BAD;delete r.xy;put('places',{id:v||uid(),...r,...c})},v&&(()=>del('places',v)))},
+today(v){const p=get('places',v),c=city(p.city),l=days().filter(d=>c?.from?c.from<=d&&d<=c.to:true),opts=(c?.from||!c?.flex?l:flexDays(c)).map(d=>[d,wd(d)+' '+dm(d)]);if(!opts.length)return toast('Defina antes a data desta cidade.');form(p.name+' no roteiro',[{k:'date',l:'Dia',t:'select',o:opts},{k:'time',l:'Horário (opcional)',t:'time'}],{},r=>{put('items',{id:uid(),place:v,title:p.name,kind:'Passeio',city:p.city,addr:p.addr,lat:p.lat,lng:p.lng,note:p.note,code:'',ord:Date.now(),...r});if(c?.flex&&!c.from)put('cities',{id:c.id,from:r.date,to:r.date});day=r.date;toast('Adicionado em '+dm(r.date)+'.','Ver dia',()=>E.tab('roteiro'))})},
+edoc(v){const d=v?docs.find(x=>x.id===v):{cat:'Passagens',city:''};form(v?'Editar documento':'Novo documento',[...(v?[]:[{k:'file',l:'Arquivo PDF ou foto',t:'file'}]),{k:'name',l:'Nome',h:v?'':'Se ficar vazio, usa o nome do arquivo.'},{k:'cat',l:'Categoria',t:'select',o:['Passaportes','Passagens','Hospedagem','Seguro','Autorizações','Ingressos','Saúde','Outros']},{k:'city',l:'Cidade',t:'select',o:cs('Toda a viagem')}],d,async r=>{if(!v&&!r.file)return'Escolha um arquivo.';if(!v&&!/^(application\/pdf|image\/)/.test(r.file.type))return'Use PDF ou imagem.';const f=r.file;delete r.file;try{await putDoc({...(v?d:{id:uid(),blob:new Blob([await f.arrayBuffer()],{type:f.type})}),...r,name:r.name||(f?f.name:d.name),u:Date.now()})}catch(e){return'Não foi possível salvar. Verifique o espaço livre.'}},v&&(async()=>{await putDoc({...d,del:true,u:Date.now()});draw();toast('Documento excluído.','Desfazer',async()=>{await putDoc({...d,u:Date.now()});draw()})}))},
+async vdoc(v){const d=docs.find(x=>x.id===v),w=$('#view');w.innerHTML=`<div class="in"><div class="row sp"><h2 class="grow">${esc(d.name)}</h2><button id="vx">Fechar</button></div><div id="vp">Abrindo…</div></div>`;$('#vx').onclick=()=>w.close();w.showModal();const p=$('#vp');
+ try{if(d.blob.type!=='application/pdf'){const i=new Image;i.alt=d.name;i.src=URL.createObjectURL(d.blob);w.addEventListener('close',()=>URL.revokeObjectURL(i.src),{once:true});p.replaceChildren(i);return}
+ pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';const f=await pdfjsLib.getDocument({data:await d.blob.arrayBuffer(),isEvalSupported:false}).promise;p.replaceChildren();for(let n=1;n<=f.numPages&&w.open;n++){const g=await f.getPage(n),b=g.getViewport({scale:1}),vp=g.getViewport({scale:Math.min(1600,p.clientWidth*2)/b.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;p.append(c);await g.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}catch(e){p.textContent='Não foi possível abrir este arquivo. Ele pode estar protegido por senha ou danificado.'}},
+req:(v,e,el)=>{put('reqs',{id:v,done:el.checked});draw()},chk:(v,e,el)=>{put('checks',{id:v,done:el.checked});draw()},
+ereq(v){const c=v?get('reqs',v):{};form(v?'Editar exigência':'Nova exigência',[{k:'t',l:'Exigência'},{k:'d',l:'Detalhes',t:'textarea'},{k:'due',l:'Prazo (opcional)',t:'date'},{k:'url',l:'Site oficial (https://)'},{k:'note',l:'Nota',t:'textarea',h:'Não anote senhas. Números de documentos ficam melhor em Documentos.'}],c,r=>{if(!r.t)return'Escreva a exigência.';if(r.url&&!url(r.url))return'O site precisa começar com https://';put('reqs',{id:v||uid(),done:!!c.done,...r})},v&&(()=>del('reqs',v)))},
+ename(){form('Nome da viagem',[{k:'title',l:'Nome'}],get('cfg','cfg'),r=>{put('cfg',{id:'cfg',...r})})},
+echk(v){const c=v?get('checks',v):{g:'Mala',due:''};form(v?'Editar item':'Novo item',[{k:'t',l:'Item'},{k:'g',l:'Grupo',t:'select',o:[...new Set(['Reservas','Dinheiro','Saúde','Tecnologia','Casa','Mala','Bagagem de mão','Volta','Compras','Outros'])]},{k:'due',l:'Prazo (opcional)',t:'date'}],c,r=>{if(!r.t)return'Escreva o item.';put('checks',{id:v||uid(),done:!!c.done,...r})},v&&(()=>del('checks',v)))},
+eexp(v){const x=v?get('exp',v):{date:today(),cur:at(today())[0]?.cur||'BRL',cat:'Comida',who:'Ambos',val:''};form(v?'Editar gasto':'Novo gasto',[{k:'t',l:'Descrição'},{k:'val',l:'Valor',m:'decimal'},{k:'cur',l:'Moeda',t:'select',o:co()},{k:'cat',l:'Categoria',t:'select',o:['Passagens','Hospedagem','Comida','Transporte','Ingressos','Compras','Seguro e taxas','Outros']},{k:'who',l:'Pago por',t:'select',o:['Ambos','Pessoa 1','Pessoa 2']},{k:'date',l:'Data',t:'date'}],{...x,val:String(x.val).replace('.',',')},r=>{r.val=num(r.val);if(!r.t||!(r.val>0))return'Informe a descrição e um valor maior que zero.';put('exp',{id:v||uid(),...r})},v&&(()=>del('exp',v)))},
+ecfg(){form('Cotações e limite',[...used().map(c=>({k:c,l:cn(c)+' (1 '+c+') em reais',m:'decimal',h:'Use a cotação do seu cartão, já com IOF.'})),{k:'limit',l:'Limite total em reais',m:'decimal'}],get('cfg','cfg'),r=>{for(const k in r)if(r[k]&&!(num(r[k])>0))return'Use só números, como 6,50.';put('cfg',{id:'cfg',...r})})},
+ecnt(v){const c=v?get('contacts',v):{};form(v?'Editar contato':'Novo contato',[{k:'name',l:'Nome'},{k:'phone',l:'Telefone',t:'tel'},{k:'note',l:'Anotação'}],c,r=>{if(!r.name)return'Informe o nome.';put('contacts',{id:v||uid(),...r})},v&&(()=>del('contacts',v)))},
+send:()=>out(false),full:()=>out(true),
+recv(){const i=document.createElement('input');i.type='file';i.accept='.txt,.json,text/plain,application/json';i.onchange=()=>i.files[0]&&merge(i.files[0]);i.click()}};
+/* ---------- troca entre celulares ---------- */
+const b64=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]||'');f.readAsDataURL(b)});
+const out=async full=>{const o={app:'viagem',S,docs:[]};if(full)for(const d of docs)if(!d.del)o.docs.push({...d,type:d.blob.type,blob:await b64(d.blob)});const name=(full?'backup':'viagem')+'-'+today()+'.txt',txt=JSON.stringify(o),file=new File([txt],name,{type:'text/plain'});
+ try{if(embed){const w=self.claude&&await claude.use('downloads');if(!w)return toast('Exportação indisponível nesta visualização.');await w.save({filename:name,data:txt});return}
+ if(!full&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Viagem'});return}}catch(e){if(e.name==='AbortError')return;if(embed)return toast('O arquivo não foi salvo.')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('Arquivo salvo em Downloads.')};
+const merge=async f=>{try{const o=JSON.parse(await f.text());if(!o.S)throw 0;const ks=Object.keys(seed()).filter(k=>k!=='v');for(const k of ks)if(!Array.isArray(o.S[k])||o.S[k].some(r=>!r||typeof r.id!=='string'))throw 0;let n=0;
+ for(const k of ks)for(const r of o.S[k]){const m=get(k,r.id);if(!m){S[k].push(r);n++}else{const x=JSON.stringify(m),w=(r.u||0)>(m.u||0)?{...m,...r}:{...r,...m};Object.assign(m,w);if(JSON.stringify(m)!==x)n++}}
+ for(const d of o.docs||[]){const m=docs.find(x=>x.id===d.id);if(m&&m.u>=d.u)continue;const{type,...x}=d,bin=Uint8Array.from(atob(d.blob),c=>c.charCodeAt(0));await putDoc({...x,blob:new Blob([bin],{type:/^(application\/pdf|image\/)/.test(type)?type:'image/png'})});n++}
+ await save();draw(0);toast(n?n+' alterações recebidas.':'Os dois já estão iguais.')}catch(e){toast('Este arquivo não é uma viagem deste app.')}};
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.type!=='checkbox')E[b.dataset.a](b.dataset.v,b.dataset,b)});
+document.addEventListener('change',e=>{const b=e.target;if(b.type==='checkbox'&&b.dataset.a)E[b.dataset.a](b.dataset.v,b.dataset,b)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.city')){e.preventDefault();e.target.click()}});
+draw(0);open().then(()=>draw(0));
+if(!embed&&'serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
